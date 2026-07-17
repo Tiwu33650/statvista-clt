@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中心极限定理与置信区间实验室</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <a class="back" href="../">统计学交互实验网页</a>
+      <p class="eyebrow">STATISTICS LAB 01</p>
+      <h1>中心极限定理与置信区间实验室</h1>
+      <p>改变总体和抽样条件，观察样本均值如何接近正态分布，并理解置信区间的长期覆盖含义。</p>
+    </header>
+
+    <section class="layout">
+      <aside class="panel controls">
+        <h2>实验参数</h2>
+        <label>总体分布<select id="distribution"><option>正态分布</option><option>指数分布</option><option>均匀分布</option><option>伯努利分布</option></select></label>
+        <div id="parameter-fields"></div>
+        <label>每组样本量 n <output id="sample-size-value"></output><input id="sample-size" type="range" min="2" max="500" value="30"></label>
+        <label>重复抽样次数 <output id="repetitions-value"></output><input id="repetitions" type="range" min="100" max="5000" step="100" value="1000"></label>
+        <label>置信水平 <output id="confidence-value"></output><input id="confidence" type="range" min="80" max="99" value="95"></label>
+        <label>随机种子<input id="seed" type="number" min="0" value="2026"></label>
+        <button id="run">运行实验</button>
+        <p class="hint">固定随机种子可复现实验结果；修改种子可获得新的随机样本。</p>
+      </aside>
+
+      <section class="content">
+        <div id="error" class="error" hidden></div>
+        <div class="metrics">
+          <article><span>总体理论均值</span><strong id="population-mean">-</strong></article>
+          <article><span>样本均值的平均值</span><strong id="means-average">-</strong><small id="bias">-</small></article>
+          <article><span>样本均值标准误</span><strong id="empirical-se">-</strong><small id="theoretical-se">-</small></article>
+          <article><span>置信区间覆盖率</span><strong id="coverage">-</strong><small id="target-coverage">-</small></article>
+        </div>
+        <article class="panel chart-card"><div id="sampling-chart" class="chart"></div></article>
+        <article class="panel chart-card"><div id="interval-chart" class="chart tall"></div></article>
+        <article class="panel explanation"><h2>如何理解本次实验？</h2><p id="explanation-text"></p><details><summary>实验方法与容错说明</summary><p>程序从指定总体独立抽取多组样本，对每组样本计算均值、标准差和 t 置信区间。标准差、尺度参数、概率和均匀分布上下界均会进行输入校验，非法参数不会参与计算。</p></details></article>
+      </section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
