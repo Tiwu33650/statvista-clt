@@ -3,43 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>中心极限定理与置信区间实验室</title>
+  <title>贝叶斯更新与 Beta-Binomial 实验室</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
   <main class="app-shell">
     <header class="hero">
-      <a class="back" href="../">统计学交互实验网页</a>
-      <p class="eyebrow">STATISTICS LAB 01</p>
-      <h1>中心极限定理与置信区间实验室</h1>
-      <p>改变总体和抽样条件，观察样本均值如何接近正态分布，并理解置信区间的长期覆盖含义。</p>
+      <p class="eyebrow">STATISTICS LAB 01 · PROBABILITY & INFERENCE</p>
+      <h1>贝叶斯更新与 Beta-Binomial 实验室</h1>
+      <p>以“硬币正面概率/网站转化率”为情境，观察先验信念如何在获得成功与失败数据后更新为后验分布。</p>
     </header>
-
     <section class="layout">
       <aside class="panel controls">
         <h2>实验参数</h2>
-        <label>总体分布<select id="distribution"><option>正态分布</option><option>指数分布</option><option>均匀分布</option><option>伯努利分布</option></select></label>
-        <div id="parameter-fields"></div>
-        <label>每组样本量 n <output id="sample-size-value"></output><input id="sample-size" type="range" min="2" max="500" value="30"></label>
-        <label>重复抽样次数 <output id="repetitions-value"></output><input id="repetitions" type="range" min="100" max="5000" step="100" value="1000"></label>
-        <label>置信水平 <output id="confidence-value"></output><input id="confidence" type="range" min="80" max="99" value="95"></label>
-        <label>随机种子<input id="seed" type="number" min="0" value="2026"></label>
-        <button id="run">运行实验</button>
-        <p class="hint">固定随机种子可复现实验结果；修改种子可获得新的随机样本。</p>
+        <p class="control-note">先验分布：θ ~ Beta(α, β)</p>
+        <label>先验成功参数 α <output id="alpha-value"></output><input id="alpha" type="range" min="0.5" max="30" value="2" step="0.5"></label>
+        <label>先验失败参数 β <output id="beta-value"></output><input id="beta" type="range" min="0.5" max="30" value="2" step="0.5"></label>
+        <hr>
+        <p class="control-note">观测数据：成功 s，失败 f</p>
+        <label>成功次数 s <output id="success-value"></output><input id="success" type="range" min="0" max="200" value="32" step="1"></label>
+        <label>失败次数 f <output id="failure-value"></output><input id="failure" type="range" min="0" max="200" value="18" step="1"></label>
+        <label>可信水平 <output id="credible-value"></output><input id="credible" type="range" min="80" max="99" value="95" step="1"></label>
+        <label>未来预测试验次数 m <output id="future-value"></output><input id="future" type="range" min="1" max="100" value="20" step="1"></label>
+        <button id="run">更新后验分布</button>
+        <p class="hint">当 α、β 较大时，先验信念更强；当观测量增大时，数据对后验的影响更大。</p>
       </aside>
-
       <section class="content">
-        <div id="error" class="error" hidden></div>
         <div class="metrics">
-          <article><span>总体理论均值</span><strong id="population-mean">-</strong></article>
-          <article><span>样本均值的平均值</span><strong id="means-average">-</strong><small id="bias">-</small></article>
-          <article><span>样本均值标准误</span><strong id="empirical-se">-</strong><small id="theoretical-se">-</small></article>
-          <article><span>置信区间覆盖率</span><strong id="coverage">-</strong><small id="target-coverage">-</small></article>
+          <article><span>先验均值</span><strong id="prior-mean">-</strong><small id="prior-strength">-</small></article>
+          <article><span>后验均值</span><strong id="posterior-mean">-</strong><small id="posterior-strength">-</small></article>
+          <article><span>后验可信区间</span><strong id="credible-interval">-</strong><small id="credible-label">-</small></article>
+          <article><span>未来成功次数预测</span><strong id="predictive-mean">-</strong><small id="predictive-probability">-</small></article>
         </div>
-        <article class="panel chart-card"><div id="sampling-chart" class="chart"></div></article>
-        <article class="panel chart-card"><div id="interval-chart" class="chart tall"></div></article>
-        <article class="panel explanation"><h2>如何理解本次实验？</h2><p id="explanation-text"></p><details><summary>实验方法与容错说明</summary><p>程序从指定总体独立抽取多组样本，对每组样本计算均值、标准差和 t 置信区间。标准差、尺度参数、概率和均匀分布上下界均会进行输入校验，非法参数不会参与计算。</p></details></article>
+        <article class="panel chart-card"><div id="density-chart" class="chart"></div></article>
+        <article class="panel chart-card"><div id="predictive-chart" class="chart"></div></article>
+        <article class="panel explanation"><h2>如何理解这次更新？</h2><p id="explanation"></p><details><summary>核心公式与容错说明</summary><p>Beta 分布与二项分布共轭：若先验为 Beta(α, β)，观测到 s 次成功、f 次失败后，后验为 Beta(α+s, β+f)。所有滑块均限制在合法范围内；零次观测也可计算，此时后验等于先验。</p></details></article>
       </section>
     </section>
   </main>
